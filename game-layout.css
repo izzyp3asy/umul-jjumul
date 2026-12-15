@@ -1,0 +1,90 @@
+/* Scene selection and dialogue share one illustration and one caption. */
+:root { --reading: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+.chapter-window { padding:10px; gap:12px; background:#eeedf7; }
+.chapter-menu { gap:0; }
+.chapter-tab, .chapter-tab:last-child {
+  background:transparent; border:0; border-bottom:1px solid #d5d3e4;
+  border-left:3px solid transparent; padding:10px 12px; box-shadow:none;
+}
+.chapter-tab[aria-pressed=true] { background:#ffedf3; border-left-color:#a75077; box-shadow:none; }
+.chapter-tab span { color:#5e576e; }
+.chapter-preview { background:#fffafc; border:1px solid #9a94b1; }
+.chapter-preview .stage { flex:1; }
+.chapter-copy { flex:none; padding:0 15px 14px; }
+.stage .room, .chapter-preview .room {
+  width:100%; height:auto; border:0; aspect-ratio:224/106; overflow:hidden; position:relative;
+  background-image:var(--scene); background-size:100% 100%; background-position:center;
+}
+.game .stage .room { height:auto; aspect-ratio:224/106; }
+.stage .room .person { position:relative; z-index:1; height:88%; }
+.stage .room4 { justify-content:flex-start; padding-left:22%; }
+.stage .room4::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg, transparent, #d2d7e872 35%, #d2d7e858 65%, transparent);
+}
+.stage .bubble, .game .stage .bubble {
+  margin:0; padding:12px 15px 15px; min-height:0; outline:0;
+  background:#fffafc; border:0; border-top:1px solid #aaa3bc; box-shadow:none;
+}
+.stage .bubble b {
+  position:static; display:block; background:none; border:0; padding:0; box-shadow:none;
+  font:400 .875rem/1.5 var(--pixel); color:#66526f;
+}
+.stage .bubble p { font:400 1.125rem/1.55 var(--pixel); margin-top:3px; color:#323047; }
+.game .stage { background:#fffafc; border:1px solid #9a94b1; margin-bottom:12px; }
+.feedback p:not(.selected), .feedback .alt, .quiz-result .review p, .answer-pair,
+.vocab-list dd, .report .review p, .report .review .alt, .dm .note p,
+.dm .mission span, .dm #draft, .dm .speech {
+  font:400 1rem/1.65 var(--reading); color:#303044; letter-spacing:normal;
+}
+.quiz-result .score-box { border:0; border-block:1px solid #bab4ca; background:#fff4f5; }
+.quiz-result .score-box strong { color:#64334e; }
+@media(max-width:640px){
+  .chapter-window { gap:8px; padding:6px; }
+  .chapter-tab, .chapter-tab:last-child { padding:6px 8px; min-height:44px; }
+  .chapter-preview .room { max-height:none; }
+  .stage .bubble p { font-size:1.0625rem; }
+}
+/* Align messages to their sender, keep game notes outside the conversation. */
+.dm .thread { background:#f5f4fb; }
+.thread .line {
+  display:flex; align-items:flex-start; gap:7px; margin:13px 0; padding:0;
+  border:0; background:none;
+}
+.thread .line.mine { justify-content:flex-end; flex-direction:row; }
+.thread .message { display:flex; flex-direction:column; align-items:flex-start; max-width:min(78%,38ch); min-width:0; }
+.mine .message { align-items:flex-end; }
+.thread .line .face,.typing .face { width:30px; height:32px; margin:0; background:#e5e2f1; box-shadow:none; }
+.thread .line .mail-meta { align-items:center; gap:7px; margin-bottom:3px; color:#4c435d; }
+.thread .line time { font:400 .75rem/1.4 var(--reading); color:#615d70; }
+.thread .line .speech {
+  max-width:100%; width:fit-content; background:#fff; border:1px solid #ccc7db;
+  padding:8px 12px; border-radius:2px 12px 12px; text-align:left; overflow-wrap:anywhere;
+}
+.thread .mine .speech { background:#dcf1ec; border-color:#adcfc6; border-radius:12px 2px 12px 12px; }
+.dm .note { padding:9px 12px; margin:12px 0; border:1px dashed #bbb4cb; background:#f1eff6; }
+.dm .note summary { cursor:pointer; color:#554762; font-size:.9375rem; }
+.dm .note p { margin:6px 0 0; }
+.dm .brief { color:#625b70; }
+.dm #draft { line-height:1.5; border-radius:6px; }
+.dm .thread .intro { border:0; background:#e9e7f2; box-shadow:none; }
+.dm .divider { font-size:.875rem; }
+
+/* The completed quiz is a single memo, with the stamp at its paper edge. */
+.quiz-result .score-box {
+  position:relative; display:grid; grid-template-columns:auto minmax(0,1fr);
+  align-items:center; gap:18px; padding:18px 52px 18px 16px;
+  background:#fff9f6; border:1px solid #d4bdc6; box-shadow:2px 3px #e5dce3;
+}
+.score-label { font:400 .875rem/1.5 var(--pixel); color:#685169; }
+.score-mark p { margin:0; }
+.score-detail { padding-left:15px; border-left:1px dashed #c8adb9; }
+.score-box .memo-stamp {
+  position:absolute; top:10px; right:9px; padding:3px;
+  color:#a84161; border:2px double currentColor;
+  font:400 .8rem/1.25 var(--pixel); transform:rotate(5deg);
+}
+@media(max-width:480px) {
+  .quiz-result .score-box { grid-template-columns:1fr; gap:9px; align-items:start; }
+  .score-detail { padding-left:0; border:0; }
+}
