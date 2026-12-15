@@ -702,6 +702,7 @@ quizzes.push(
  {term:'명일',gloss:'내일',example:'명일 오전 회의는 온라인으로 진행합니다.',ask:'오늘이 화요일이라면 회의는 언제인가요?',choices:[['다음 주 화요일','명일은 바로 다음 날을 가리켜요.'],['수요일 오전','화요일의 다음 날인 수요일이에요.'],['오늘 오전','오늘을 가리키는 말은 금일이에요.']],key:1,meaning:'명일은 내일',tip:'명일 오전까지 보내 주세요. 오늘이 화요일이면 수요일 오전까지예요.',reflect:'날짜가 헷갈릴 때 몇 월 며칠인지 어떻게 확인할까요?'}
 );
 </script>
+<script src="workplace-stories.js"></script>
 <script>const app=document.querySelector('#app'),tools=document.querySelector('#tools'),dialog=document.querySelector('dialog');
 const shapes={
  chat:'<path fill="#90d9e9" d="M10 8h11v2h2v8h-2v4l-5-3H9V9z"/><path fill="#fffdf4" d="M2 4h2V2h10v2h3v9h-3v2H9l-5 4v-4H2z"/><path fill="none" d="M5 9h2m2 0h2m2 0h1"/>',
@@ -733,7 +734,7 @@ function btn(action,label,cls='btn',attr=''){return '<button type="button" class
 function toolbar(){
  const stateText=view==='home'?'<span>소리 '+(sound?'켜짐':'꺼짐')+'</span>':'';
  const togg=sound?'효과음 끄기':'효과음 켜기';
- tools.innerHTML=(view!=='home'?btn('leave',icon('home'),'square leave','aria-label="첫 화면으로"'):'')+(['home','episodes'].includes(view)?btn('teamSettings','설정','square team-settings','aria-label="설정"'):'')+btn('sound',icon(sound?'sound':'mute')+stateText,'square','aria-label="'+togg+'" title="'+togg+'" aria-pressed="'+sound+'"')+btn('help',icon('help'),'square','aria-label="게임 방법" title="게임 방법"');
+ tools.innerHTML=(['home','episodes'].includes(view)?btn('teamSettings','설정','square team-settings','aria-label="설정"'):'')+(view!=='home'?btn('leave',icon('home'),'square leave','aria-label="첫 화면으로"'):'')+btn('sound',icon(sound?'sound':'mute')+stateText,'square','aria-label="'+togg+'" title="'+togg+'" aria-pressed="'+sound+'"')+btn('help',icon('help'),'square','aria-label="게임 방법" title="게임 방법"');
 }
 function render(name,html){
  if(view==='dm'&&name!=='dm')dmStop();
@@ -746,18 +747,20 @@ function render(name,html){
 function home(){
  render('home',`<section class="start">
  <h1 class="logo"><img src="art/title.png?v=umul" width="1050" height="350" style="height:auto;image-rendering:auto" alt="우물쭈물"></h1>
- <p>첫 출근, 이럴 땐 뭐라고 하지?</p>
+ <p>회사에서 말문이 막힐 때, 뭐라고 하지?</p>
  <div class="menu">${btn('episodes',icon('star')+'상황극 시작하기','menu-btn gold')}${btn('quiz',icon('book')+'표현 퀴즈','menu-btn')}${btn('dmStart',icon('chat')+'업무 쪽지','menu-btn')}</div>
  <div class="start-meta">${icon('clock')} 한 판에 3~5분</div>${arrowNav?'<p class="key-guide"><kbd>↑</kbd><kbd>↓</kbd> 이동 <kbd>Enter</kbd> 선택</p>':''}
  </section>`);
 }
 function person(row,mood=0){return `<div aria-hidden="true" class="person p${row} m${mood}"></div>`}
 const chapters=[
- {index:4,tag:'출근길',title:'엘리베이터에서 마주쳤다',time:'오전 8시 50분'},
- {index:0,tag:'첫 출근',title:'처음 맡은 회의록',time:'오전 9시'},
- {index:1,tag:'퇴근 전',title:'오늘 저녁은 어려워요',time:'오후 5시 30분'},
- {index:3,tag:'업무 실수',title:'이미 보낸 파일인데…',time:'오전 10시'},
- {index:2,tag:'일상 외전',title:'제가 주문한 건요…',time:'점심시간'}
+ {index:4,tag:'출근길',title:'엘리베이터에서 마주쳤다',time:'오전 8시 50분',thought:'저분은 내 이름을 아시네. 어느 팀 분이셨지…?'},
+ {index:0,tag:'첫 출근',title:'처음 맡은 회의록',time:'오전 9시',thought:'회의록은 처음인데, 어디까지 적어야 할까?'},
+ {index:1,tag:'퇴근 전',title:'오늘 저녁은 어려워요',time:'오후 5시 30분',thought:'오늘은 일찍 쉬고 싶은데, 예약하기 전에 말씀드릴까?'},
+ {index:3,tag:'업무 실수',title:'이미 보낸 파일인데…',time:'오전 10시',thought:'잠깐, 방금 보낸 게 마지막으로 고친 파일이던가?'},
+ {index:5,tag:'외부 미팅',title:cardExchange.name,time:'오후 2시',thought:'명함집은 꺼냈는데, 뭐라고 하면서 건네지?'},
+ {index:6,tag:'입사 준비',title:firstDayClothes.name,time:'일요일 오후',thought:'인사팀에서 문자가 왔다. 내일은 뭘 입고 가지?'},
+ {index:2,tag:'일상 외전',title:'제가 주문한 건요…',time:'점심시간',thought:'내 번호는 맞는데, 내가 기다린 건 아이스였는데….'}
 ];
 let chosenChapter=0;
 const officeIds=chapters.map(c=>c.index).filter(i=>i!==2);
@@ -776,12 +779,19 @@ function finishStory(id){
  }
  remember()
 }
+function messageStage(location, speaker, line, isThought=false){
+ return `<div class="message-stage"><small>${location}</small><div class="stage-message${isThought?' thought':''}"><b>${speaker}</b><p>${line}</p></div></div>`;
+}
 function dialogueStage(index, location, speaker, line, mood=0){
- return `<div class="stage"><div class="room room${index}"><small>${location}</small>${person(index>=3?0:index,mood)}</div><div class="bubble"><b>${speaker}</b><p>${line}</p></div></div>`
+ const story=stories[index];
+ if(story.channel==='message')return messageStage(location,speaker,line,speaker==='내 생각');
+ const room=story.room??index;
+
+ return `<div class="stage"><div class="room room${room}"><small>${location}</small>${person(story.portrait??(index>=3?0:index),mood)}</div><div class="bubble"><b>${speaker}</b><p>${line}</p></div></div>`
 }
 function chapterPreview(){
- const {index,time}=chapters[chosenChapter],s=stories[index];
- return dialogueStage(index,s.place+' · '+time,index===4?'처음 보는 분':s.who,s.scenes[0].line)+'<div class="chapter-copy">'+btn('story'+index,'이 장면 시작','btn gold')+'</div>'
+ const {index,time,thought}=chapters[chosenChapter],s=stories[index];
+ return dialogueStage(index,s.place+' · '+time,'내 생각',thought)+'<div class="chapter-copy">'+btn('story'+index,'이 장면 시작','btn gold')+'</div>'
 }
 function chooseChapter(n){
  chosenChapter=n;
@@ -789,10 +799,22 @@ function chooseChapter(n){
  app.querySelector('.chapter-preview').innerHTML=chapterPreview()
 }
 function episodes(){
- chosenChapter=chapters.findIndex(c=>c.index===nextStoryId());
+ const nextId=nextStoryId();
+ chosenChapter=chapters.findIndex(c=>c.index===nextId);
  render('episodes','<section class="chapter-shell"><h1>에피소드 고르기</h1><div class="chapter-window"><div class="chapter-menu">'+chapters.map((c,i)=>btn('chapter'+i,'<span>'+c.tag+((historyData.finished||[]).includes(c.index)?' · 완료':'')+'</span><strong>'+c.title+'</strong>','chapter-tab','aria-pressed="'+(i===chosenChapter)+'"')).join('')+'</div><div class="chapter-preview" aria-live="polite">'+chapterPreview()+'</div></div></section>')
 }
 let activeQuiz=[];
+function beginStory(id){
+ episode=id;quizMode=false;picks=[];firstQuizPicks=[];
+ if(stories[id]===firstDayClothes){
+  const variants=[outfitOffice,outfitMeeting];
+  const last=historyData.outfitVariant;
+  const index=(last===0||last===1)?1-last:draw([0,1]);
+  firstDayClothes.scenes[0]=variants[index];
+  historyData.outfitVariant=index;remember();
+ }
+ round();
+}
 function questions(){return quizMode?activeQuiz:stories[episode].scenes}
 function progress(i){return `<div class="progress" aria-label="총 ${questions().length}개 중 ${i+1}번째">${questions().map((_,n)=>'<i class="'+(n<=i?'filled':'')+'"></i>').join('')}</div>`}
 function round(feedback=false){
@@ -801,17 +823,17 @@ function round(feedback=false){
  if(quizMode){
  inside=`<div class="quiztop">${icon('book')}<h2>${q.term}</h2></div><p class="example">“${q.example}”</p><p class="question">${q.ask}</p>`
  }else{
- inside=`<p class="context">${q.from?.[picks[i-1]]??q.scene}</p>${dialogueStage(episode,s.place+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':s.who,feedback?a[1]:q.line,feedback?a[4]:0)}`;
+ inside=`<p class="context">${q.from?.[picks[i-1]]??q.scene}</p>${dialogueStage(episode,(q.location??s.place)+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':(q.speaker??s.who),feedback?a[1]:q.line,feedback?a[4]:0)}`;
  }
  inside+='<div class="responses">';
  if(!feedback){
- inside+=`${quizMode?'':'<h2 class="prompt">어떤 말을 건넬까요?</h2>'}<div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
+ inside+=`${quizMode?'':'<h2 class="prompt">'+(q.prompt??'어떤 말을 건넬까요?')+'</h2>'}<div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
  }else{
  inside+=`<section class="feedback">
  <p class="selected"><b>내 선택</b> ${a[0]}</p>
- <h3>${quizMode?q.meaning:'이렇게 들릴 수 있어요'}</h3>
+ <h3>${quizMode?q.meaning:(q.action?'이 선택으로 달라진 점':'이렇게 들릴 수 있어요')}</h3>
  <p>${quizMode?a[1]:a[2]}</p>
- <div class="alt"><b>${quizMode?'이럴 때 써요':'다르게 말해 보면'}</b>“${quizMode?q.tip:a[3]}”</div></section>
+ <div class="alt"><b>${quizMode?'이럴 때 써요':(q.action?'함께 쓸 수 있는 말':'다르게 말해 보면')}</b>“${quizMode?q.tip:a[3]}”</div></section>
  <div class="actions">${btn('retry','다시 선택','btn small')}${btn('next',end?'결과 보기':quizMode?'다음 문제':'다음 장면','btn gold')}</div>`
  }
  inside+='</div>';
@@ -856,7 +878,7 @@ function results(){
  <h2>함께 살펴본 표현</h2><p class="diary-note">항목을 눌러 내가 고른 말과 다른 표현을 비교해 보세요.</p>
  <div class="review">${qs.map((q,i)=>{
  const chosen=q.choices[picks[i]];
- return `<details><summary>${quizMode?q.term:q.topic}</summary><p class="recall">“${quizMode?q.example:q.line}”</p><p><b>내 선택</b> · ${chosen[0]}</p>${quizMode?'<p><b>문맥에 맞는 뜻</b> · '+q.choices[q.key][0]+'</p>':'<p><b>'+stories[episode].who+'</b> · '+chosen[1]+'</p>'}<p>${quizMode?chosen[1]:chosen[2]}</p><p class="recall"><b>${quizMode?'다른 예문':'다르게 말해 보면'}</b><br>“${quizMode?q.tip:chosen[3]}”</p></details>`
+ return `<details><summary>${quizMode?q.term:q.topic}</summary><p class="recall">“${quizMode?q.example:q.line}”</p><p><b>내 선택</b> · ${chosen[0]}</p>${quizMode?'<p><b>문맥에 맞는 뜻</b> · '+q.choices[q.key][0]+'</p>':'<p><b>'+(q.speaker??stories[episode].who)+'</b> · '+chosen[1]+'</p>'}<p>${quizMode?chosen[1]:chosen[2]}</p><p class="recall"><b>${quizMode?'다른 예문':'다르게 말해 보면'}</b><br>“${quizMode?q.tip:chosen[3]}”</p></details>`
  }).join('')}</div>
  ${memo()}
  <div class="alt"><b>한 번 더 생각해 봐요</b>${q.reflect}</div>
@@ -875,7 +897,7 @@ const mailboxCases=[
  ['짧은 확인','이번에는 명단이 보이나요?','명단이 잘 열려. 확인해 줘.','네, 이제 보여요!',/네|넵|예|보여|보입|열려|열립|열렸|확인했|맞아|됐/,'좋아요. 그 명단을 기준으로 안내해 주세요.'],
  ['마무리','제가 빠뜨린 게 또 있을까요?','회의실이 확정되면 네가 참석자에게 공지할 예정이야.','회의실 확정되면 제가 참석자들에게 공지할게요.',/공지|안내|알릴|알리|알려|공유|전달/,'그럼 장소 확정 소식은 윤서 씨에게 먼저 전할게요.']]},
  {title:'공용 폴더 정리',role:'팀 사수',day:'입사 둘째 주',notes:[
- ['작업 범위','공용 폴더, 오늘 어느 부분까지 정리할 수 있어요?','올해 자료만 오늘 정리할 수 있어.','금일은 올해 자료까지 정리할 수 있어요.',/올해|금년|이번해|이번년도|올년도/,'그럼 예전 자료는 그대로 둘게요.'],
+ ['작업 범위','공용 폴더, 오늘 어느 부분까지 정리할 수 있어요?','올해 자료만 오늘 정리할 수 있어.','금일은 올해 자료까지 정리할 수 있어요.',/올해|금년|이번해|이번년도|올년도|올연도|이번연도/,'그럼 예전 자료는 그대로 둘게요.'],
  ['비슷한 이름','최종이랑 최종수정 두 개가 있네요. 어떤 게 최신이에요?','파일 이름만으로는 알 수 없어. 담당자에게 확인할 거야.','이름만으로는 몰라서 담당자에게 확인해 볼게요.',/확인|물어|여쭤|문의|모르|몰라|불분명/,'네. 확인될 때까지 두 파일 다 둬요.'],
  ['자료 보관','지난 버전은 바로 지울까요?','팀에서 기록용으로 이전 파일을 보관하고 있어.','이전 버전도 기록용으로 보관해 주세요.',/보관|보존|남겨|남기|두세|둘게|삭제하지|지우지|유지/,'보관 폴더로 옮겨 둘게요.'],
  ['위치 확인','지금 보낸 링크가 보관 폴더 맞죠?','링크를 열어 보니 맞는 폴더야.','네, 맞아요.',/네|넵|예|맞|확인했|그곳|거기/,'좋아요. 여기에 이전 파일을 모을게요.'],
@@ -886,6 +908,11 @@ const mailboxCases=[
  ['출입증 확인','출입증도 바로 수령할 수 있나요?','아직 발급 연락이 없어. 총무 담당자에게 확인할 거야.','아직 연락이 없어서 총무 담당자에게 확인해 볼게요.',/확인|문의|물어|아직|연락이없|여쭤|미정/,'네, 준비된 것만 먼저 안내해 주세요.'],
  ['전달받은 연락처','방금 보내 드린 번호 보이세요?','번호가 잘 보여.','네, 확인했습니다.',/네|넵|예|보여|보입|확인|받았|도착/,'그 번호로 도착 연락이 올 거예요.'],
  ['첫날 동선','만난 다음에는 어디로 안내할 예정이에요?','먼저 팀 사무실로 함께 올라가기로 했어.','먼저 팀 사무실로 같이 올라갈게요.',/사무실|팀자리|팀좌석|팀공간/,'좋아요. 사무실에서 같이 인사 나눠요.']]}
+];
+const mailTakeaways=[
+ ['회의 안내를 맡을지 답했어요','회의실 확정 여부를 짚었어요','명단 열람 문제를 알렸어요','명단이 보인다고 확인했어요','참석자에게 소식을 전할 방법을 언급했어요'],
+ ['정리할 자료의 범위를 짚었어요','최신 파일을 확인할 필요를 짚었어요','이전 자료를 남기자고 했어요','보관 폴더 위치를 확인했어요','새 위치를 팀에 알릴 방법을 언급했어요'],
+ ['입구 안내 요청에 답했어요','만날 입구를 알려 줬어요','출입증을 확인할 필요를 짚었어요','연락처를 받았다고 확인했어요','다음 행선지를 알려 줬어요']
 ];
 const clean=x=>x.normalize('NFC').toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-z0-9]/g,'');
 let caseIndex=-1, scenes=[],activeCase;
@@ -930,10 +957,16 @@ function judge(n,raw,prior=''){
  }
  if(note[4].test(m)||(prior&&note[4].test(previous)&&polite)){
   if(!polite&&!confirm)return reply(2,'내용은 전달됐어',note[5],'필요한 정보는 전해졌어. 처음 쪽지를 주고받는 사이라면 말끝을 조금 덧붙여도 좋아.');
-  return reply(prior?7:9,confirm?'짧은 확인':'다음 행동이 보여',note[5],confirm?'이미 서로 같은 내용을 보고 있어. 이런 질문에는 짧은 확인으로 충분해.':'상대가 궁금해한 부분을 짚어서 같은 내용을 다시 묻지 않아도 돼.');
+  const specifiesTime=caseIndex===1&&n===0&&/오늘|금일|퇴근전|오전|오후|[0-9]+시/.test(m+previous);
+  const takeaway=specifiesTime?'정리할 범위와 마감을 함께 알려 줬어요':mailTakeaways[caseIndex][n];
+  return reply(prior?7:9,takeaway,note[5],confirm?'상대가 이미 보낸 정보를 확인하는 질문이라 짧은 답장으로도 충분해요.':'상대가 물은 내용에 답해서 바로 다음 일을 진행할 수 있어요.');
  }
  if(prior&&/죄송|미안/.test(m))return reply(2,'말을 다시 꺼냈어','괜찮아요. 그러면 어떻게 진행하면 될까요?','마음은 전했어. 업무 내용도 한마디 덧붙이면 좋아.');
- return reply(-4,'한 가지 더 확인','제가 지금 알아야 할 부분을 한 번 더 짚어 주실래요?',note[2]+' 이 내용이 쪽지에서 드러나는지 살펴봐.');
+ return reply(-4,'상대가 '+[
+   ['부탁을 맡을지','회의실이 정해졌는지','명단을 열 수 있는지','명단이 보이는지','누가 공지할지'],
+   ['어디까지 정리할지','어떤 파일이 최신인지','지난 파일을 어떻게 할지','폴더가 맞는지','새 위치를 어떻게 알릴지'],
+   ['입구 안내를 맡을지','어느 입구인지','출입증이 준비됐는지','번호를 받았는지','어디로 안내할지']
+  ][caseIndex][n]+' 다시 물었어요','제가 지금 알아야 할 부분을 한 번 더 짚어 주실래요?','다시 쓸 때 참고할 표현이에요. “'+note[3]+'”');
 }
 let logDM=[],step=0,phase='off',timer,composing=false;
 const dm=id=>document.getElementById(id);
@@ -948,7 +981,12 @@ function dmStop(){
  window.visualViewport?.removeEventListener('scroll',fitDM);
 }
 function fitDM(){
- const v=window.visualViewport;if(view!=='dm'||!v)return;
+ if(view!=='dm')return;
+ const v=window.visualViewport;
+ const shell=document.querySelector('.system');
+ shell.style.setProperty('--offset',(v?.offsetTop??0)+'px');
+ app.style.setProperty('--bar-height',shell.offsetHeight+'px');
+ if(!v)return;
  app.style.setProperty('--vh',v.height+'px');app.style.setProperty('--offset',v.offsetTop+'px');
  app.classList.toggle('compact',v.height<510);
  scrollDM()
@@ -957,7 +995,7 @@ function scrollDM(){const chat=dm('thread');if(chat)chat.scrollTop=chat.scrollHe
 function startDM(index=0){
  dmStop();logDM=logDM.slice(0,index);step=index;phase='write';
  render('dm',`<section class="phone" aria-label="업무 쪽지함">
- <header class="dmhead">${btn('leave',icon('home'),'dmtool','aria-label="첫 화면으로"')}<div id="contact"></div><div id="meter" aria-live="polite"></div>${btn('help',icon('help'),'dmtool','aria-label="게임 방법"')}</header>
+ <header class="dmhead"><div id="contact"></div><div id="meter" aria-live="polite"></div></header>
  <div class="thread" id="thread" tabindex="0" role="log" aria-label="대화 내역"></div>
  <div id="compose"></div></section>`);
  window.visualViewport?.addEventListener('resize',fitDM);window.visualViewport?.addEventListener('scroll',fitDM);
@@ -1061,7 +1099,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();usingArrows=true;
  const item=items[index];
  if(view==='episodes'&&item.classList.contains('chapter-tab')){
-  chooseChapter(Number(item.dataset.action.slice(-1)))
+  chooseChapter(Number(item.dataset.action.slice(7)))
  }
  item.focus()
 });
@@ -1094,7 +1132,7 @@ function teamSettings(){
 applyTeams();
 function modal(leave){
  if(!leave&&['dm','dmend'].includes(view)){
-  dialog.innerHTML=`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">업무 쪽지</h2><p>동료에게 업무 쪽지가 왔어. ‘내 상황’을 읽고 직접 답장을 써 봐.</p><h3>♥ 호감도 55에서 시작해</h3><p>다섯 번의 대화에서 상대의 반응을 살펴봐. ‘한마디 더’로 오해를 풀거나 엔딩에서 이전 장면으로 돌아갈 수도 있어.</p><h3>전송과 줄바꿈</h3><p>전송 버튼이나 Enter로 보내고, Shift + Enter로 줄을 바꿔. 메시지는 이 기기 안에서만 처리돼.</p><p class="fine">정해진 표현과 상황에 따라 세 가지 엔딩으로 이어져. 실제 사람의 판단과는 다를 수 있어.</p>${btn('close','알겠어','btn gold')}`;
+  dialog.innerHTML=`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">업무 쪽지</h2><p>동료에게 업무 쪽지가 왔어요. ‘내 상황’을 읽고 직접 답장을 써 보세요.</p><h3>♥ 호감도 55에서 시작해요</h3><p>다섯 번의 대화에서 상대의 반응을 살펴보세요. ‘한마디 더’로 오해를 풀거나 엔딩에서 이전 장면으로 돌아갈 수도 있어요.</p><h3>전송과 줄바꿈</h3><p>전송 버튼이나 Enter로 보내고, Shift + Enter로 줄을 바꿔요. 메시지는 이 기기 안에서만 처리해요.</p><p class="fine">정해진 표현과 상황에 따라 세 가지 엔딩으로 이어져요.</p>${btn('close','알겠어요','btn gold')}`;
   dialog.showModal();return
  }
 
@@ -1113,14 +1151,14 @@ document.addEventListener('click',e=>{
  if(act==='leave')view==='round'||view==='dm'?modal(true):home();
  if(act==='home')home();
  if(act==='episodes')episodes();
- if(act==='nextStory'){episode=nextStoryId();quizMode=false;picks=[];round()}
- if(/^chapter[0-4]$/.test(act)){
-  chooseChapter(Number(act.slice(-1)));
+ if(act==='nextStory'){beginStory(nextStoryId());return}
+ if(/^chapter\d+$/.test(act)){
+  chooseChapter(Number(act.slice(7)));
   if(usingArrows&&arrowNav)app.querySelector('.chapter-preview button').focus();
  }
  if(act.startsWith('story')||act==='quiz'||act==='restart'){
  if(act!=='restart')quizMode=act==='quiz';
- if(act.startsWith('story'))episode=Number(act.slice(-1));
+ if(act.startsWith('story')){beginStory(Number(act.slice(5)));return}
  if(quizMode){activeQuiz=dealQuiz(quizzes.concat(officeExpressions),historyData);remember()}
  picks=[];firstQuizPicks=[];round()
  }

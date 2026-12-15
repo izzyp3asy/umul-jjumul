@@ -88,3 +88,31 @@
   .quiz-result .score-box { grid-template-columns:1fr; gap:9px; align-items:start; }
   .score-detail { padding-left:0; border:0; }
 }
+
+/* Keep the pixel lettering for names and controls. Use the messenger text face for reading. */
+.stage .bubble p, .game .context, .game .answer, .game .question,
+.game .example, .feedback .selected, .recap .review p, .recap > .alt,
+.memo li, dialog p, .dm .note summary, .dm .brief {
+  font:400 1rem/1.65 var(--reading);
+  letter-spacing:normal;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.stage .bubble p { font-size:1.0625rem; }
+.game .answer span, .feedback .selected b { font-family:var(--pixel); }
+.dm .system { display:flex; }
+body.dm #app {
+  top:calc(var(--offset,0px) + var(--bar-height,55px));
+  height:calc(var(--vh,100dvh) - var(--bar-height,55px));
+}
+.dm .system { transform:translateY(var(--offset,0px)); }
+.message-stage {
+  display:flex; flex-direction:column; justify-content:center; gap:16px;
+  background:#f1f0fa; border:1px solid #a29db5;
+  padding:clamp(16px,3vw,30px); margin-bottom:12px; min-width:0;
+}
+.chapter-preview .message-stage { flex:1; border:0; }
+.message-stage small, .stage-message b { font:400 .875rem/1.4 var(--pixel); color:#574665; }
+.stage-message { align-self:flex-start; width:fit-content; max-width:36ch; padding:12px 16px; background:white; border:1px solid #c2bccd; border-radius:2px 14px 14px; }
+.stage-message.thought { align-self:flex-end; background:#e5f4ef; border-radius:14px 2px 14px 14px; }
+.stage-message p { margin:.3em 0 0; color:#303044; font:400 1rem/1.65 var(--reading); word-break:keep-all; overflow-wrap:anywhere; }
