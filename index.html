@@ -388,7 +388,7 @@ body.dm #app.compact{padding:0}.compact .phone{height:100%;border-radius:0}
  .chapter-shell>h1{margin:1px 0 10px}.chapter-window{grid-template-columns:1fr;padding:6px;gap:8px}
  .chapter-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .chapter-tab{padding:6px;min-height:48px}.chapter-tab strong{font-size:.91rem}.chapter-tab span{font-size:.8rem}
- .chapter-tab:last-child{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:40px}
+ .chapter-tab:last-child:nth-child(odd){grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:40px}
  .chapter-art.room{max-height:180px}.chapter-copy{padding:11px 12px}.chapter-copy p{margin:4px 0 10px}
  .dm .phone{width:100%;border:0;box-shadow:none}
 }
@@ -703,6 +703,7 @@ quizzes.push(
 );
 </script>
 <script src="workplace-stories.js"></script>
+<script src="meeting-messages.js"></script>
 <script>const app=document.querySelector('#app'),tools=document.querySelector('#tools'),dialog=document.querySelector('dialog');
 const shapes={
  chat:'<path fill="#90d9e9" d="M10 8h11v2h2v8h-2v4l-5-3H9V9z"/><path fill="#fffdf4" d="M2 4h2V2h10v2h3v9h-3v2H9l-5 4v-4H2z"/><path fill="none" d="M5 9h2m2 0h2m2 0h1"/>',
@@ -760,6 +761,7 @@ const chapters=[
  {index:3,tag:'업무 실수',title:'이미 보낸 파일인데…',time:'오전 10시',thought:'잠깐, 방금 보낸 게 마지막으로 고친 파일이던가?'},
  {index:5,tag:'외부 미팅',title:cardExchange.name,time:'오후 2시',thought:'명함집은 꺼냈는데, 뭐라고 하면서 건네지?'},
  {index:6,tag:'입사 준비',title:firstDayClothes.name,time:'일요일 오후',thought:'인사팀에서 문자가 왔다. 내일은 뭘 입고 가지?'},
+ {index:meetingMessages.chapter,mail:meetingMessages,tag:'업무 쪽지',title:meetingMessages.title,time:'오후 12시 16분',thought:'약속은 40분. 내가 조금 늦을 것 같은데, 지금 뭐라고 보내지?'},
  {index:2,tag:'일상 외전',title:'제가 주문한 건요…',time:'점심시간',thought:'내 번호는 맞는데, 내가 기다린 건 아이스였는데….'}
 ];
 let chosenChapter=0;
@@ -790,7 +792,8 @@ function dialogueStage(index, location, speaker, line, mood=0){
  return `<div class="stage"><div class="room room${room}"><small>${location}</small>${person(story.portrait??(index>=3?0:index),mood)}</div><div class="bubble"><b>${speaker}</b><p>${line}</p></div></div>`
 }
 function chapterPreview(){
- const {index,time,thought}=chapters[chosenChapter],s=stories[index];
+ const {index,time,thought,mail}=chapters[chosenChapter],s=stories[index];
+ if(mail)return messageStage('업무 쪽지 · '+time,'내 생각',thought,true)+'<div class="chapter-copy">'+btn('story'+index,'직접 답장하기','btn gold')+'</div>';
  return dialogueStage(index,s.place+' · '+time,'내 생각',thought)+'<div class="chapter-copy">'+btn('story'+index,'이 장면 시작','btn gold')+'</div>'
 }
 function chooseChapter(n){
@@ -805,6 +808,8 @@ function episodes(){
 }
 let activeQuiz=[];
 function beginStory(id){
+ const mail=chapters.find(c=>c.index===id)?.mail;
+ if(mail){newMailboxCase(mail);startDM();return}
  episode=id;quizMode=false;picks=[];firstQuizPicks=[];
  if(stories[id]===firstDayClothes){
   const variants=[outfitOffice,outfitMeeting];
@@ -909,6 +914,7 @@ const mailboxCases=[
  ['전달받은 연락처','방금 보내 드린 번호 보이세요?','번호가 잘 보여.','네, 확인했습니다.',/네|넵|예|보여|보입|확인|받았|도착/,'그 번호로 도착 연락이 올 거예요.'],
  ['첫날 동선','만난 다음에는 어디로 안내할 예정이에요?','먼저 팀 사무실로 함께 올라가기로 했어.','먼저 팀 사무실로 같이 올라갈게요.',/사무실|팀자리|팀좌석|팀공간/,'좋아요. 사무실에서 같이 인사 나눠요.']]}
 ];
+mailboxCases.push(meetingMessages);
 const mailTakeaways=[
  ['회의 안내를 맡을지 답했어요','회의실 확정 여부를 짚었어요','명단 열람 문제를 알렸어요','명단이 보인다고 확인했어요','참석자에게 소식을 전할 방법을 언급했어요'],
  ['정리할 자료의 범위를 짚었어요','최신 파일을 확인할 필요를 짚었어요','이전 자료를 남기자고 했어요','보관 폴더 위치를 확인했어요','새 위치를 팀에 알릴 방법을 언급했어요'],
@@ -928,14 +934,14 @@ function candidates(pool,seen,last){
  return fresh.length?fresh:pool.filter(n=>n!==last||pool.length===1)
 }
 function draw(pool){return pool[Math.floor(Math.random()*pool.length)]}
-function newMailboxCase(){
+function newMailboxCase(requested){
  const ids=mailboxCases.map((_,i)=>i);
  let seen=uniqueValid(historyData.mailRound,ids);
- caseIndex=draw(candidates(ids,seen,historyData.lastMail));
+ caseIndex=requested?mailboxCases.indexOf(requested):draw(candidates(ids,seen,historyData.lastMail));
  if(seen.length===ids.length)seen=[];
  historyData.mailRound=[...seen,caseIndex];historyData.lastMail=caseIndex;remember();
  activeCase=mailboxCases[caseIndex];
- scenes=activeCase.notes.map(([name,line,task,example],i)=>[['09:05','09:12','09:18','09:23','09:30'][i],name,line,task,example])
+ scenes=activeCase.notes.map(([name,line,task,example],i)=>[(activeCase.times??['09:05','09:12','09:18','09:23','09:30'])[i],name,line,task,example])
 }
 const endings=[
  ['BAD ENDING','다시 열린 인계 메모','제가 아직 확인해야 할 게 남았네요. 정리해서 다시 얘기할까요?','상대가 무엇을 다시 물었는지 쪽지를 펼쳐 봐. 그 장면에서 다시 답할 수 있어.'],
@@ -948,6 +954,7 @@ function judge(n,raw,prior=''){
  if(prior&&previous===m)return reply(0,'같은 내용','앞 쪽지는 받았어요. 추가로 확인할 내용이 있을까요?','빠진 내용이 있다면 구체적으로 덧붙여 봐.');
  if(/어쩌라고|알아서해|알아서하|닥쳐|꺼져|병신|씨발|니가해|그걸왜|말했잖/.test(m))
   return reply(-18,'대화가 멈췄어','잠깐만요. 진행하기 어려운 부분이 있나요?','무엇이 어렵고 어디까지 가능한지 알려 주면 업무를 나눌 수 있어.');
+ if(activeCase.assess)return activeCase.assess(n,m,previous,raw);
  const confirm=n===3, rude=/^(ㅇ+|ㅇㅋ|응|알았어|ㄱㄱ|몰라|ㄴㄴ)$/.test(m);
  if(rude)return reply(-8,'관계에 맞는 말끝','제가 제대로 이해했는지 한 번만 더 알려 주세요.','아직 서로 말투를 맞춰 가는 사이야. 평소 쓰는 존댓말로 짧게 답해도 돼.');
  const negative=/아니|아뇨|안보|못보|안열|안맞|틀렸|아닌|어렵|못해|못할|불가|안돼|맡기힘|할수없/.test(m);
@@ -1007,7 +1014,7 @@ function bubble(mine,text,i,mood=0,offset=0){
 
 }
 function setScore(p,mood){
- dm('contact').innerHTML='<div><h1>'+teamRole(activeCase.role)+'</h1><small>업무 쪽지 · '+(step+1)+' / 5</small></div>';
+ dm('contact').innerHTML='<div><h1>'+teamRole(activeCase.role)+'</h1><small>업무 쪽지 · '+(step+1)+' / '+scenes.length+'</small></div>';
  dm('meter').innerHTML=`<div>♥ 호감도 <b>${p}</b></div><div class="rail"><i style="width:${p}%"></i></div>`
 }
 function drawDM(){
@@ -1017,7 +1024,7 @@ function drawDM(){
  for(let j=0;j<=step;j++){
   const row=logDM[j]||[];
   html+='<div class="divider"><span>'+scenes[j][1]+'</span></div>';
-  html+=bubble(false,scenes[j][2],j);
+  if(!activeCase.outgoing?.includes(j))html+=bubble(false,scenes[j][2],j);
   row.forEach((a,k)=>{
    html+=bubble(true,a.text,j,0,k);
    if(busy&&a===last)return;
@@ -1030,7 +1037,7 @@ function drawDM(){
  const bar=dm('compose');
  if(phase==='read'){
   const add=logDM[step].length===1&&last.d<8;
-  bar.innerHTML='<div class="dmButtons">'+(add?btn('dmExtra','한마디 더','btn'):btn('dmRewrite','다시 쓰기','btn'))+btn('dmNext',step===4?'엔딩 보기':'다음 대화','btn gold')+'</div>';
+  bar.innerHTML='<div class="dmButtons">'+(add?btn('dmExtra','한마디 더','btn'):btn('dmRewrite','다시 쓰기','btn'))+btn('dmNext',step===scenes.length-1?'엔딩 보기':'다음 대화','btn gold')+'</div>';
  }else{
   bar.innerHTML=`<div class="mission"><b>${extra?'한마디 더':'내 상황'}</b><span>${scenes[step][3]}</span>${extra?btn('dmCancel','취소','cancel'):''}</div><div class="composeRow"><textarea id="draft" rows="1" maxlength="240" enterkeyhint="send" autocomplete="off" aria-label="업무 쪽지 답장" placeholder="${extra?'못다 한 말을 이어서 써 봐':teamRole(activeCase.role)+'에게 답장'}" ${busy?'disabled':''}></textarea>${btn('dmSend','전송','send','disabled')}</div>`;
   const f=dm('draft'),send=bar.querySelector('.send');composing=false;
@@ -1057,7 +1064,8 @@ function sendDM(){
  },700)
 }
 function endDM(){
- const p=score(),n=p>=82?2:p>=45?1:0,end=endings[n];
+ if(activeCase.chapter!=null)finishStory(activeCase.chapter);
+ const p=score(),n=p>=Math.round(55+scenes.length*5.4)?2:p>=45?1:0,end=(activeCase.endings??endings)[n];
  const worst=logDM.reduce((idx,r,i)=>delta(r)<delta(logDM[idx])?i:idx,0);
  const review=logDM.map((r,i)=>`<details ${i===worst?'open':''}><summary>${scenes[i][1]} <b>♥ ${signed(delta(r))}</b></summary><p>${scenes[i][2]}</p>${r.map(a=>`<p class="quoteDM">${safe(a.text)}</p><p><b>${teamRole(activeCase.role)}</b> · ${safe(a.reply)}</p><p>${safe(a.why)}</p>`).join('')}<div class="alt"><b>다른 표현</b>${scenes[i][4]}</div>${btn('dmBack'+i,'여기부터 다시 쓰기','redo')}</details>`).join('');
  render('dmend',`<section class="panel recap report"><div class="cap">MESSAGE ENDING</div><div class="endTitle">${icon('chat')}<div><small>${end[0]}</small><h1>${end[1]}</h1><strong>♥ 호감도 ${p} / 100</strong></div></div><div class="endQuote"><b>${teamRole(activeCase.role)}</b><p>${end[2]}</p></div><p>${end[3]}</p><div class="actions">${btn('home','첫 화면')}${btn('dmStart','다른 업무 쪽지','btn gold')}</div><h2>내가 보낸 메시지</h2><div class="review">${review}</div><p class="fine">이 게임 속 상대의 반응이야. 장면마다 정해 둔 표현과 말투를 기준으로 해석해서 네 의도와 다를 수 있어.</p></section>`);
@@ -1065,7 +1073,7 @@ function endDM(){
 }
 function handleDM(act){
  if(act==='dmStart'){newMailboxCase();startDM();return}
- if(view==='dmend'&&/^dmBack[0-4]$/.test(act)){startDM(Number(act.slice(-1)));return}
+ if(view==='dmend'&&/^dmBack\d+$/.test(act)){const i=Number(act.slice(6));if(i<scenes.length)startDM(i);return}
  if(view!=='dm')return;
  if(act==='dmSend'){sendDM();return}
  if(act==='dmCancel'&&phase==='extra'){phase='read';drawDM();return}
@@ -1073,7 +1081,7 @@ function handleDM(act){
  if(act==='dmExtra'&&logDM[step].length===1){phase='extra';drawDM()}
  if(act==='dmRewrite')startDM(step);
  if(act==='dmNext'){
-  if(step===4)endDM();
+  if(step===scenes.length-1)endDM();
   else{step++;phase='write';play();drawDM()}
  }
 }
@@ -1132,11 +1140,11 @@ function teamSettings(){
 applyTeams();
 function modal(leave){
  if(!leave&&['dm','dmend'].includes(view)){
-  dialog.innerHTML=`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">업무 쪽지</h2><p>동료에게 업무 쪽지가 왔어요. ‘내 상황’을 읽고 직접 답장을 써 보세요.</p><h3>♥ 호감도 55에서 시작해요</h3><p>다섯 번의 대화에서 상대의 반응을 살펴보세요. ‘한마디 더’로 오해를 풀거나 엔딩에서 이전 장면으로 돌아갈 수도 있어요.</p><h3>전송과 줄바꿈</h3><p>전송 버튼이나 Enter로 보내고, Shift + Enter로 줄을 바꿔요. 메시지는 이 기기 안에서만 처리해요.</p><p class="fine">정해진 표현과 상황에 따라 세 가지 엔딩으로 이어져요.</p>${btn('close','알겠어요','btn gold')}`;
+  dialog.innerHTML=`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">업무 쪽지</h2><p>동료에게 업무 쪽지가 왔어요. ‘내 상황’을 읽고 직접 답장을 써 보세요.</p><h3>♥ 호감도 55에서 시작해요</h3><p>쪽지를 주고받으며 상대의 반응을 살펴보세요. ‘한마디 더’로 오해를 풀거나 엔딩에서 이전 장면으로 돌아갈 수도 있어요.</p><h3>전송과 줄바꿈</h3><p>전송 버튼이나 Enter로 보내고, Shift + Enter로 줄을 바꿔요. 메시지는 이 기기 안에서만 처리해요.</p><p class="fine">정해진 표현과 상황에 따라 세 가지 엔딩으로 이어져요.</p>${btn('close','알겠어요','btn gold')}`;
   dialog.showModal();return
  }
 
- dialog.innerHTML=leave?`<h2 id="modalTitle">첫 화면으로 갈까요?</h2><p>지금까지의 진행 상황은 저장되지 않아요.</p><div class="actions">${btn('home','나가기')}${btn('close','계속하기','btn gold')}</div>`:`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">게임 방법</h2><h3>${icon('chat')} 상황극</h3><p>한 편에 네 장면이 있어요. 첫 출근 편을 마치면 내가 고른 말에 맞춰 업무 메모가 완성돼요. 마음이 가는 말을 고르고 상대의 표정과 대사를 살펴보세요. ‘다시 선택’으로 다른 말도 건네 볼 수 있어요.</p><h3>${icon('book')} 표현 퀴즈</h3><p>매 판 일곱 가지 표현을 문장 속에서 만나 봐요. 직전 판과 다른 표현이 나와요. 선택할 때마다 말뜻과 다른 예문을 볼 수 있어요.</p><h3>${icon("chat")} 업무 쪽지</h3><p>직접 답장을 쓰고 상대의 반응을 살펴보세요. 다섯 번의 대화에서 쌓인 호감도에 따라 엔딩이 달라져요.</p><p class="meta">${icon('clock')} 한 판에 3~5분</p><p class="font-credit">글꼴 · 도스샘물체 (이담허)</p>${btn('close','알겠어요','btn gold')}`;
+ dialog.innerHTML=leave?`<h2 id="modalTitle">첫 화면으로 갈까요?</h2><p>지금까지의 진행 상황은 저장되지 않아요.</p><div class="actions">${btn('home','나가기')}${btn('close','계속하기','btn gold')}</div>`:`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">게임 방법</h2><h3>${icon('chat')} 상황극</h3><p>한 편에 네 장면이 있어요. 첫 출근 편을 마치면 내가 고른 말에 맞춰 업무 메모가 완성돼요. 마음이 가는 말을 고르고 상대의 표정과 대사를 살펴보세요. ‘다시 선택’으로 다른 말도 건네 볼 수 있어요.</p><h3>${icon('book')} 표현 퀴즈</h3><p>매 판 일곱 가지 표현을 문장 속에서 만나 봐요. 직전 판과 다른 표현이 나와요. 선택할 때마다 말뜻과 다른 예문을 볼 수 있어요.</p><h3>${icon("chat")} 업무 쪽지</h3><p>직접 답장을 쓰고 상대의 반응을 살펴보세요. 쪽지를 주고받으며 쌓인 호감도에 따라 엔딩이 달라져요.</p><p class="meta">${icon('clock')} 한 판에 3~5분</p><p class="font-credit">글꼴 · 도스샘물체 (이담허)</p>${btn('close','알겠어요','btn gold')}`;
  dialog.showModal()
 }
 document.addEventListener('click',e=>{
