@@ -142,3 +142,11 @@ body.dm #app {
 .closet-controls strong {text-align:center;font:400 1rem/1.4 var(--reading)}
 .cycle {font:500 1.5rem/1 var(--reading);min-height:44px;border:1px solid #a4a0b9;background:#eeedf8;color:#51456b}
 @media(max-width:600px){.look{width:103px}.closet-controls>div{grid-template-columns:2.3em 44px minmax(0,1fr) 44px}}
+
+.quiz-verdict { margin:12px 0; padding:12px 15px; border:1px solid var(--result-line); border-left-width:4px; background:var(--result-paper); }
+.quiz-verdict.correct { --result-line:#659c89; --result-paper:#e8f6ee; --result-ink:#245442; }
+.quiz-verdict.incorrect { --result-line:#c37882; --result-paper:#fff0f1; --result-ink:#852c42; }
+.game .feedback .quiz-verdict h3 { margin:0 0 6px; color:var(--result-ink); font:650 1.15rem/1.4 var(--reading); }
+.quiz-verdict dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; margin:0; color:#303044; font:400 1rem/1.5 var(--reading); }
+.quiz-verdict dt { font-weight:600; }
+.quiz-verdict dd { margin:0; overflow-wrap:anywhere; }

@@ -527,7 +527,7 @@ LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR
 INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<link rel="stylesheet" href="game-layout.css?v=closet-1">
+<link rel="stylesheet" href="game-layout.css?v=quiz-verdict-1">
 </head>
 <body>
 <div class="landscape" aria-hidden="true"><div class="sky"></div><div class="stars"></div></div>
@@ -820,6 +820,15 @@ function beginStory(id){
 }
 function questions(){return quizMode?activeQuiz:stories[episode].scenes}
 function progress(i){return `<div class="progress" aria-label="총 ${questions().length}개 중 ${i+1}번째">${questions().map((_,n)=>'<i class="'+(n<=i?'filled':'')+'"></i>').join('')}</div>`}
+function quizVerdict(question,choice){
+ const correct=choice===question.key;
+ const answer=question.choices[question.key][0];
+ const title=correct?'정답이에요!':'오답이에요';
+ return `<div class="quiz-verdict ${correct?'correct':'incorrect'}" role="status">
+   <h3><span aria-hidden="true">${correct?'✓':'✕'}</span> ${title}</h3>
+   <dl>${correct?'':`<dt>내 답</dt><dd>${question.choices[choice][0]}</dd>`}
+   <dt>정답</dt><dd>${answer}</dd></dl></div>`;
+}
 function round(feedback=false){
  const i=picks.length-Number(feedback),q=questions()[i],s=stories[episode],a=q.choices[picks[i]],end=i===questions().length-1;
  let inside='';
@@ -839,7 +848,7 @@ function round(feedback=false){
  inside+=`${quizMode?'':'<h2 class="prompt">'+(q.prompt??'어떤 말을 건넬까요?')+'</h2>'}<div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
  }else{
  inside+=`<section class="feedback">
- <p class="selected"><b>내 선택</b> ${a[0]}</p>
+ ${quizMode?quizVerdict(q,picks[i]):`<p class="selected"><b>내 선택</b> ${a[0]}</p>`}
  <h3>${quizMode?q.meaning:(q.action?'이 선택으로 달라진 점':'이렇게 들릴 수 있어요')}</h3>
  <p>${quizMode?a[1]:a[2]}</p>
  <div class="alt"><b>${quizMode?'이럴 때 써요':(q.action?'함께 쓸 수 있는 말':'다르게 말해 보면')}</b>“${quizMode?q.tip:a[3]}”</div></section>
