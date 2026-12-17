@@ -527,14 +527,15 @@ LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR
 INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<link rel="stylesheet" href="game-layout.css?v=reading-toolbar-2">
+<link rel="stylesheet" href="game-layout.css?v=closet-1">
 </head>
 <body>
 <div class="landscape" aria-hidden="true"><div class="sky"></div><div class="stars"></div></div>
 <header class="system"><div class="app-title"><i class="disc" aria-hidden="true"></i><span>우물쭈물</span></div><div id="tools"></div></header>
 <main id="app" tabindex="-1"></main>
 <dialog aria-labelledby="modalTitle"></dialog>
-<script src="quiz-deck.js"></script>
+<script src="quiz-deck.js?v=expanded49"></script>
+<script src="more-expressions.js"></script>
 <script>// 선택지에는 내 말, 상대의 대답, 인상, 대안 표현, 표정이 순서대로 들어갑니다.
 const stories=[
 {place:'사무실',role:'우리 팀 주임',who:'우리 팀 주임',name:'두근두근 첫 출근',scenes:[
@@ -702,8 +703,9 @@ quizzes.push(
  {term:'명일',gloss:'내일',example:'명일 오전 회의는 온라인으로 진행합니다.',ask:'오늘이 화요일이라면 회의는 언제인가요?',choices:[['다음 주 화요일','명일은 바로 다음 날을 가리켜요.'],['수요일 오전','화요일의 다음 날인 수요일이에요.'],['오늘 오전','오늘을 가리키는 말은 금일이에요.']],key:1,meaning:'명일은 내일',tip:'명일 오전까지 보내 주세요. 오늘이 화요일이면 수요일 오전까지예요.',reflect:'날짜가 헷갈릴 때 몇 월 며칠인지 어떻게 확인할까요?'}
 );
 </script>
-<script src="workplace-stories.js"></script>
+<script src="workplace-stories.js?v=wardrobe1"></script>
 <script src="meeting-messages.js"></script>
+<script src="visit-wardrobe.js"></script>
 <script>const app=document.querySelector('#app'),tools=document.querySelector('#tools'),dialog=document.querySelector('dialog');
 const shapes={
  chat:'<path fill="#90d9e9" d="M10 8h11v2h2v8h-2v4l-5-3H9V9z"/><path fill="#fffdf4" d="M2 4h2V2h10v2h3v9h-3v2H9l-5 4v-4H2z"/><path fill="none" d="M5 9h2m2 0h2m2 0h1"/>',
@@ -761,6 +763,7 @@ const chapters=[
  {index:3,tag:'업무 실수',title:'이미 보낸 파일인데…',time:'오전 10시',thought:'잠깐, 방금 보낸 게 마지막으로 고친 파일이던가?'},
  {index:5,tag:'외부 미팅',title:cardExchange.name,time:'오후 2시',thought:'명함집은 꺼냈는데, 뭐라고 하면서 건네지?'},
  {index:6,tag:'입사 준비',title:firstDayClothes.name,time:'일요일 오후',thought:'인사팀에서 문자가 왔다. 내일은 뭘 입고 가지?'},
+ {index:visitChapterId,tag:'일정 · 옷장',title:externalVisit.name,time:'외근 전날',thought:'내일 외근이네. 뭘 입고 가지?'},
  {index:meetingMessages.chapter,mail:meetingMessages,tag:'업무 쪽지',title:meetingMessages.title,time:'오후 12시 16분',thought:'약속은 40분. 내가 조금 늦을 것 같은데, 지금 뭐라고 보내지?'},
  {index:2,tag:'일상 외전',title:'제가 주문한 건요…',time:'점심시간',thought:'내 번호는 맞는데, 내가 기다린 건 아이스였는데….'}
 ];
@@ -793,6 +796,7 @@ function dialogueStage(index, location, speaker, line, mood=0){
 }
 function chapterPreview(){
  const {index,time,thought,mail}=chapters[chosenChapter],s=stories[index];
+ if(index===visitChapterId)return agendaView(true)+'<div class="chapter-copy">'+btn('story'+index,'캘린더 열기','btn gold')+'</div>';
  if(mail)return messageStage('업무 쪽지 · '+time,'내 생각',thought,true)+'<div class="chapter-copy">'+btn('story'+index,'직접 답장하기','btn gold')+'</div>';
  return dialogueStage(index,s.place+' · '+time,'내 생각',thought)+'<div class="chapter-copy">'+btn('story'+index,'이 장면 시작','btn gold')+'</div>'
 }
@@ -811,13 +815,7 @@ function beginStory(id){
  const mail=chapters.find(c=>c.index===id)?.mail;
  if(mail){newMailboxCase(mail);startDM();return}
  episode=id;quizMode=false;picks=[];firstQuizPicks=[];
- if(stories[id]===firstDayClothes){
-  const variants=[outfitOffice,outfitMeeting];
-  const last=historyData.outfitVariant;
-  const index=(last===0||last===1)?1-last:draw([0,1]);
-  firstDayClothes.scenes[0]=variants[index];
-  historyData.outfitVariant=index;remember();
- }
+ if(id===visitChapterId){prepareVisit(historyData);remember()}
  round();
 }
 function questions(){return quizMode?activeQuiz:stories[episode].scenes}
@@ -827,11 +825,17 @@ function round(feedback=false){
  let inside='';
  if(quizMode){
  inside=`<div class="quiztop">${icon('book')}<h2>${q.term}</h2></div><p class="example">“${q.example}”</p><p class="question">${q.ask}</p>`
+ }else if(q.kind==='calendar'||q.kind==='closet'){
+ inside='<p class="context">'+q.scene+'</p>'+(q.kind==='calendar'?agendaView():closetView());
  }else{
  inside=`<p class="context">${q.from?.[picks[i-1]]??q.scene}</p>${dialogueStage(episode,(q.location??s.place)+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':(q.speaker??s.who),feedback?a[1]:q.line,feedback?a[4]:0)}`;
  }
  inside+='<div class="responses">';
- if(!feedback){
+ if(!feedback&&q.kind==='calendar'){
+ inside+=btn('pick0','일정 확인하고 옷장 열기','btn gold','disabled');
+ }else if(!feedback&&q.kind==='closet'){
+ inside+=closetControls();
+ }else if(!feedback){
  inside+=`${quizMode?'':'<h2 class="prompt">'+(q.prompt??'어떤 말을 건넬까요?')+'</h2>'}<div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
  }else{
  inside+=`<section class="feedback">
@@ -1144,12 +1148,19 @@ function modal(leave){
   dialog.showModal();return
  }
 
- dialog.innerHTML=leave?`<h2 id="modalTitle">첫 화면으로 갈까요?</h2><p>지금까지의 진행 상황은 저장되지 않아요.</p><div class="actions">${btn('home','나가기')}${btn('close','계속하기','btn gold')}</div>`:`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">게임 방법</h2><h3>${icon('chat')} 상황극</h3><p>한 편에 네 장면이 있어요. 첫 출근 편을 마치면 내가 고른 말에 맞춰 업무 메모가 완성돼요. 마음이 가는 말을 고르고 상대의 표정과 대사를 살펴보세요. ‘다시 선택’으로 다른 말도 건네 볼 수 있어요.</p><h3>${icon('book')} 표현 퀴즈</h3><p>매 판 일곱 가지 표현을 문장 속에서 만나 봐요. 직전 판과 다른 표현이 나와요. 선택할 때마다 말뜻과 다른 예문을 볼 수 있어요.</p><h3>${icon("chat")} 업무 쪽지</h3><p>직접 답장을 쓰고 상대의 반응을 살펴보세요. 쪽지를 주고받으며 쌓인 호감도에 따라 엔딩이 달라져요.</p><p class="meta">${icon('clock')} 한 판에 3~5분</p><p class="font-credit">글꼴 · 도스샘물체 (이담허)</p>${btn('close','알겠어요','btn gold')}`;
+ dialog.innerHTML=leave?`<h2 id="modalTitle">첫 화면으로 갈까요?</h2><p>지금까지의 진행 상황은 저장되지 않아요.</p><div class="actions">${btn('home','나가기')}${btn('close','계속하기','btn gold')}</div>`:`<div class="cap">HOW TO PLAY</div><h2 id="modalTitle">게임 방법</h2><h3>${icon('chat')} 상황극</h3><p>에피소드마다 이어지는 장면을 플레이해요. 첫 출근 편을 마치면 내가 고른 말에 맞춰 업무 메모가 완성돼요. 마음이 가는 말을 고르고 상대의 표정과 대사를 살펴보세요. ‘다시 선택’으로 다른 말도 건네 볼 수 있어요.</p><h3>${icon('book')} 표현 퀴즈</h3><p>매 판 일곱 가지 표현을 문장 속에서 만나 봐요. 직전 판과 다른 표현이 나와요. 선택할 때마다 말뜻과 다른 예문을 볼 수 있어요.</p><h3>${icon("chat")} 업무 쪽지</h3><p>직접 답장을 쓰고 상대의 반응을 살펴보세요. 쪽지를 주고받으며 쌓인 호감도에 따라 엔딩이 달라져요.</p><p class="meta">${icon('clock')} 한 판에 3~5분</p><p class="font-credit">글꼴 · 도스샘물체 (이담허)</p>${btn('close','알겠어요','btn gold')}`;
  dialog.showModal()
 }
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('details.invite')&&e.target.open){
+  const next=app.querySelector('[data-action="pick0"]');
+  if(next)next.disabled=false;
+ }
+},true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
  const act=b.dataset.action;
+ if(act.startsWith('wear')){changeGarment(act,b);return}
  if(dialog.open)dialog.close();
  if(act.startsWith('dm')){handleDM(act);return}
  if(act==='sound'){sound=!sound;try{localStorage.setItem('mt-audio',sound?'on':'off')}catch{}toolbar();tools.querySelector('[data-action=sound]').focus({preventScroll:true});play();return}
@@ -1167,10 +1178,12 @@ document.addEventListener('click',e=>{
  if(act.startsWith('story')||act==='quiz'||act==='restart'){
  if(act!=='restart')quizMode=act==='quiz';
  if(act.startsWith('story')){beginStory(Number(act.slice(5)));return}
- if(quizMode){activeQuiz=dealQuiz(quizzes.concat(officeExpressions),historyData);remember()}
+ if(act==='restart'&&!quizMode&&episode===visitChapterId){beginStory(episode);return}
+ if(quizMode){activeQuiz=dealQuiz(quizzes.concat(officeExpressions,extraExpressions),historyData);remember()}
  picks=[];firstQuizPicks=[];round()
  }
  if(act.startsWith('pick')){
+  if(!quizMode&&questions()[picks.length]?.kind==='calendar'){picks.push(0);round();return}
   const choice=Number(act.slice(-1));
   if(quizMode)firstQuizPicks[picks.length]??=choice;
   picks.push(choice);round(true)

@@ -45,6 +45,12 @@ function dealQuiz(bank,history){
   const terms=bank.map(q=>q.term);
   const size=Math.min(7,terms.length);
   const remaining=uniqueValid(history.quizRemaining,terms);
+  // Add newly introduced terms to an existing unfinished cycle.
+  if(remaining.length){
+    const known=history.quizKnownTerms??terms.filter(term=>!extraExpressions.some(q=>q.term===term));
+    remaining.push(...terms.filter(term=>!known.includes(term)&&!remaining.includes(term)));
+  }
+  history.quizKnownTerms=terms;
   const previous=uniqueValid(history.lastQuizTerms,terms);
   const selected=shuffleQuizItems(remaining).slice(0,size);
   let available=remaining.filter(term=>!selected.includes(term));
