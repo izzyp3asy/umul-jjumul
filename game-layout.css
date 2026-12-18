@@ -1,5 +1,13 @@
+@font-face {
+  font-family:Pretendard;
+  src:url("fonts/PretendardVariable.woff2") format("woff2");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+
 /* Scene selection and dialogue share one illustration and one caption. */
-:root { --reading: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+:root { --reading: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
 .chapter-window { padding:10px; gap:12px; background:#eeedf7; }
 .chapter-menu { gap:0; }
 .chapter-tab, .chapter-tab:last-child {
@@ -30,7 +38,7 @@
   position:static; display:block; background:none; border:0; padding:0; box-shadow:none;
   font:400 .875rem/1.5 var(--pixel); color:#66526f;
 }
-.stage .bubble p { font:400 1.125rem/1.55 var(--pixel); margin-top:3px; color:#323047; }
+.stage .bubble p { font:400 1.125rem/1.55 var(--reading); margin-top:3px; color:#323047; }
 .game .stage { background:#fffafc; border:1px solid #9a94b1; margin-bottom:12px; }
 .feedback p:not(.selected), .feedback .alt, .quiz-result .review p, .answer-pair,
 .vocab-list dd, .report .review p, .report .review .alt, .dm .note p,
@@ -99,6 +107,7 @@
   overflow-wrap:anywhere;
 }
 .stage .bubble p { font-size:1.0625rem; }
+.game .prompt, .game .feedback h3, .recap > p, .report > p, .chapter-copy p { font-family:var(--reading); }
 .game .answer span, .feedback .selected b { font-family:var(--pixel); }
 .dm .system { display:flex; }
 body.dm #app {
