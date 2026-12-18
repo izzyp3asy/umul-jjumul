@@ -19,10 +19,12 @@
 .chapter-menu { gap:0; }
 .chapter-tab, .chapter-tab:last-child {
   background:transparent; border:0; border-bottom:1px solid #d5d3e4;
-  border-left:3px solid transparent; padding:10px 12px; box-shadow:none;
+  border-left:3px solid transparent; padding:12px; box-shadow:none;
+  align-content:start; row-gap:8px;
 }
 .chapter-tab[aria-pressed=true] { background:#ffedf3; border-left-color:#a75077; box-shadow:none; }
-.chapter-tab span { color:#5e576e; }
+.chapter-tab span { color:#463f58; opacity:.78; font:400 .8125rem/1.35 var(--reading); }
+.chapter-tab strong { color:#332f49; }
 .chapter-preview { background:#fffafc; border:1px solid #9a94b1; }
 .chapter-preview .stage { flex:1; }
 .chapter-copy { flex:none; padding:0 15px 14px; }
@@ -56,7 +58,7 @@
 .quiz-result .score-box strong { color:#64334e; }
 @media(max-width:640px){
   .chapter-window { gap:8px; padding:6px; }
-  .chapter-tab, .chapter-tab:last-child { padding:6px 8px; min-height:44px; }
+  .chapter-tab, .chapter-tab:last-child { padding:10px 8px; min-height:44px; }
   .chapter-preview .room { max-height:none; }
   .stage .bubble p { font-size:1.0625rem; }
 }
