@@ -30,7 +30,14 @@ const practiceWords = [
  ['안주머니','옷의 안쪽에 달린 주머니','받은 명함집을 재킷 안주머니에 넣었어요.','플랩','라펠','안주머니에 펜이 있으면 명함과 따로 두면 편해요.']
 ];
 const wordMeanings=new Map(practiceWords.map(([term,gloss])=>[term,gloss]));
-const extraExpressions=practiceWords.map(([term,gloss,example,b,c,tip])=>({
+const extraExpressions=practiceWords.filter(([term])=>term!=='경유').map(([term,gloss,example,b,c,tip])=>({
  term,gloss,example,ask:'이 문장에서 ‘'+term+'’은 어떤 뜻일까요?',key:0,meaning:gloss,tip,
  choices:[[gloss,tip],...[b,c].map(other=>[wordMeanings.get(other),'그 설명은 ‘'+other+'’에 해당해요. 여기서 ‘'+term+'’은 '+gloss+'이라는 뜻이에요.'])]
 }));
+
+// Route questions test the order of stops in the message.
+extraExpressions.push({
+ term:'경유',gloss:wordMeanings.get('경유'),example:'서관을 경유해 본관 회의실로 와 주세요.',
+ ask:'어디에 먼저 들르면 될까요?',key:0,answer:'서관에 먼저 들러요.',
+ choices:[['서관','본관으로 가는 길에 서관을 거쳐요.'],['본관 회의실','본관은 최종 목적지예요. 그전에 서관에 들러야 해요.'],['두 곳 중 가까운 곳','쪽지에 방문 순서가 정해져 있어요. 서관을 먼저 거쳐야 해요.']]
+});

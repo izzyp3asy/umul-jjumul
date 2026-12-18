@@ -527,7 +527,7 @@ LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR
 INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<link rel="stylesheet" href="game-layout.css?v=quiz-verdict-1">
+<link rel="stylesheet" href="game-layout.css?v=phrase-note-2">
 </head>
 <body>
 <div class="landscape" aria-hidden="true"><div class="sky"></div><div class="stars"></div></div>
@@ -535,7 +535,7 @@ INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 <main id="app" tabindex="-1"></main>
 <dialog aria-labelledby="modalTitle"></dialog>
 <script src="quiz-deck.js?v=expanded49"></script>
-<script src="more-expressions.js"></script>
+<script src="more-expressions.js?v=phrase-note-2"></script>
 <script>// 선택지에는 내 말, 상대의 대답, 인상, 대안 표현, 표정이 순서대로 들어갑니다.
 const stories=[
 {place:'사무실',role:'우리 팀 주임',who:'우리 팀 주임',name:'두근두근 첫 출근',scenes:[
@@ -610,10 +610,9 @@ const quizzes=[
 ['질문을 받을 팀장님','‘팀장님께’는 질문을 받는 쪽이에요. ‘여쭙다’는 말하는 사람이 자기 쪽의 묻는 행동을 낮춰 표현한 말이에요.'],
 ['지금 이 말을 꺼낸 사람','‘제가 팀장님께 묻는다’는 뜻이에요. 반대로 팀장님이 나에게 물었다면 ‘팀장님이 물어보셨어요’라고 해요.'],
 ['일정을 정한 다른 팀원','문장만으로는 누가 일정을 정했는지 알 수 없어요. 지금 질문해도 되는지 묻는 사람은 말하는 사람이에요.']],key:1,meaning:'‘여쭙다’는 웃어른에게 묻는 내 행동을 낮춰 표현하는 말이에요.',tip:'첫 줄을 써 봤는데, 회의 전에 방향이 맞는지 여쭤봐도 될까요?',reflect:'팀장님이 내게 일정을 물었다는 소식을 동료에게 옮긴다면 어떻게 말할까요?'},
-{term:'회신',gloss:'받은 편지나 메일에 답을 보냄',example:'금요일까지 참석 여부를 회신해 주세요.',ask:'이 메일을 받았다면 어떤 행동이 요청에 맞을까요?',choices:[
-['메일을 읽었다는 표시만 남긴다.','읽음 표시는 내용을 열어 봤다는 뜻이에요. 보낸 사람은 참석할지에 대한 답장을 기다리고 있어요.'],
-['참석할 때만 금요일에 답장을 보낸다.','‘참석 여부’에는 불참도 포함돼요. ‘금요일까지’라서 일정이 정해졌다면 더 일찍 답해도 돼요.'],
-['참석하든 못 하든 금요일까지 답장한다.','‘회신’은 받은 연락에 답하는 일이에요. 참석이 어렵더라도 알려 주면 상대가 인원을 정할 수 있어요.']],key:2,meaning:'회신은 받은 편지나 메일에 답을 보내는 일이에요.',tip:'초대해 주셔서 감사합니다. 이번에는 참석이 어려워 미리 회신드립니다.',reflect:'금요일까지 일정을 확정하지 못한다면 언제 다시 답할 수 있다고 알려 줄까요?'}
+{"term":"익영업일","gloss":"기준일 이후 처음으로 영업하는 날.","example":"금요일 접수 건은 익영업일에 처리합니다.","ask":"주말이 휴무이고 월요일이 근무일이면 언제 처리할까요?","choices":[["금요일","금요일은 접수일이에요. 처리일은 그다음 근무일이에요."],["토요일","토요일과 일요일은 휴무라 건너뛰어요."],["월요일","주말을 지나 처음 영업하는 날이에요."]],"key":2,"answer":"월요일에 처리해요."},
+{"term":"상신","gloss":"의견이나 안건을 윗사람에게 올리는 일.","example":"출장 계획서를 작성한 뒤 상신해 주세요.","ask":"계획서를 다 썼다면 다음에 무엇을 할까요?","choices":[["참석자에게 배포해요","참석자에게 보내면 일정은 공유되지만 결재 요청은 전달되지 않아요."],["결재권자에게 올려요","작성한 안건을 검토받을 차례예요."],["승인 완료로 표시해요","결재권자가 승인하기 전에는 완료로 표시할 수 없어요."]],"key":1,"answer":"결재권자에게 올려요."},
+{"term":"회신","sender":"인사팀","gloss":"편지나 메일 등으로 받은 연락에 답을 보냄.","example":"교육 일정을 확인하셨으면 이 메일로 회신해 주세요.","ask":"참석 여부를 누구에게 알려야 할까요?","choices":[["내 팀의 팀장","팀장에게만 알리면 참석 여부를 요청한 인사팀에는 답이 가지 않아요."],["교육을 진행할 강사","강사는 교육을 진행하지만, 참석 여부를 요청한 쪽은 인사팀이에요."],["인사팀","메일을 보낸 인사팀이 답을 기다리고 있어요."]],"key":2,"answer":"메일을 보낸 인사팀에 답해요."}
 ];
 
 // 직전 선택이 다음 장면으로 이어지는 부분
@@ -820,21 +819,26 @@ function beginStory(id){
 }
 function questions(){return quizMode?activeQuiz:stories[episode].scenes}
 function progress(i){return `<div class="progress" aria-label="총 ${questions().length}개 중 ${i+1}번째">${questions().map((_,n)=>'<i class="'+(n<=i?'filled':'')+'"></i>').join('')}</div>`}
-function quizVerdict(question,choice){
- const correct=choice===question.key;
- const answer=question.choices[question.key][0];
- const title=correct?'정답이에요!':'오답이에요';
- return `<div class="quiz-verdict ${correct?'correct':'incorrect'}" role="status">
-   <h3><span aria-hidden="true">${correct?'✓':'✕'}</span> ${title}</h3>
-   <dl>${correct?'':`<dt>내 답</dt><dd>${question.choices[choice][0]}</dd>`}
-   <dt>정답</dt><dd>${answer}</dd></dl></div>`;
+function quizRound(i, q, choice){
+ const answered=choice!==undefined;
+ const correct=choice===q.key;
+ const last=i===activeQuiz.length-1;
+ const body=answered
+  ? `<p class="phrase-status" role="status">${correct?'✓ 정답이에요':'× 오답이에요'}</p>
+    <h2 class="phrase-answer">${q.answer??q.choices[q.key][0]}</h2>
+    ${correct?'':'<p class="phrase-reason">'+q.choices[choice][1]+'</p>'}
+    <footer class="phrase-foot"><details><summary>‘${q.term}’ 뜻 보기</summary><p>${q.gloss}</p></details>
+    ${btn('next',last?'결과 보기 →':'다음 문제 →','phrase-next')}</footer>`
+  : `<h2 class="phrase-question">${q.ask}</h2><div class="phrase-options">${q.choices.map(([label],j)=>btn('pick'+j,label,'phrase-option')).join('')}</div>`;
+ render('round',`<article class="phrase-window"><header><h1>표현 퀴즈</h1><span>${i+1} / ${activeQuiz.length}</span></header>
+ <div class="phrase-page"><div class="phrase-note">${q.sender?'<small>보낸 사람 · '+q.sender+'</small>':''}<p>${q.example}</p></div>${body}</div></article>`);
 }
 function round(feedback=false){
- const i=picks.length-Number(feedback),q=questions()[i],s=stories[episode],a=q.choices[picks[i]],end=i===questions().length-1;
+ const i=picks.length-Number(feedback),q=questions()[i];
+ if(quizMode){quizRound(i,q,feedback?picks[i]:undefined);return}
+ const s=stories[episode],a=q.choices[picks[i]],end=i===questions().length-1;
  let inside='';
- if(quizMode){
- inside=`<div class="quiztop">${icon('book')}<h2>${q.term}</h2></div><p class="example">“${q.example}”</p><p class="question">${q.ask}</p>`
- }else if(q.kind==='calendar'||q.kind==='closet'){
+ if(q.kind==='calendar'||q.kind==='closet'){
  inside='<p class="context">'+q.scene+'</p>'+(q.kind==='calendar'?agendaView():closetView());
  }else{
  inside=`<p class="context">${q.from?.[picks[i-1]]??q.scene}</p>${dialogueStage(episode,(q.location??s.place)+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':(q.speaker??s.who),feedback?a[1]:q.line,feedback?a[4]:0)}`;
@@ -845,17 +849,17 @@ function round(feedback=false){
  }else if(!feedback&&q.kind==='closet'){
  inside+=closetControls();
  }else if(!feedback){
- inside+=`${quizMode?'':'<h2 class="prompt">'+(q.prompt??'어떤 말을 건넬까요?')+'</h2>'}<div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
+ inside+=`<h2 class="prompt">${q.prompt??'어떤 말을 건넬까요?'}</h2><div class="list answers">${q.choices.map((a,j)=>btn('pick'+j,'<span>'+'ABC'[j]+'</span>'+a[0],'answer')).join('')}</div>`
  }else{
  inside+=`<section class="feedback">
- ${quizMode?quizVerdict(q,picks[i]):`<p class="selected"><b>내 선택</b> ${a[0]}</p>`}
- <h3>${quizMode?q.meaning:(q.action?'이 선택으로 달라진 점':'이렇게 들릴 수 있어요')}</h3>
- <p>${quizMode?a[1]:a[2]}</p>
- <div class="alt"><b>${quizMode?'이럴 때 써요':(q.action?'함께 쓸 수 있는 말':'다르게 말해 보면')}</b>“${quizMode?q.tip:a[3]}”</div></section>
- <div class="actions">${btn('retry','다시 선택','btn small')}${btn('next',end?'결과 보기':quizMode?'다음 문제':'다음 장면','btn gold')}</div>`
+ <p class="selected"><b>내 선택</b> ${a[0]}</p>
+ <h3>${q.action?'이 선택으로 달라진 점':'이렇게 들릴 수 있어요'}</h3>
+ <p>${a[2]}</p>
+ <div class="alt"><b>${q.action?'함께 쓸 수 있는 말':'다르게 말해 보면'}</b>“${a[3]}”</div></section>
+ <div class="actions">${btn('retry','다시 선택','btn small')}${btn('next',end?'결과 보기':'다음 장면','btn gold')}</div>`
  }
  inside+='</div>';
- render('round',`<article class="panel game ${quizMode?'quiz':''}"><div class="cap">${quizMode?'PHRASE QUIZ':'STORY MODE'}</div><div class="row"><h1>${quizMode?'표현 퀴즈':s.name}</h1><strong>${i+1} / ${questions().length}</strong></div>${progress(i)}${inside}</article>`);
+ render('round',`<article class="panel game"><div class="cap">STORY MODE</div><div class="row"><h1>${s.name}</h1><strong>${i+1} / ${questions().length}</strong></div>${progress(i)}${inside}</article>`);
 }
 const deskNotes=[
  ['처음 만난 분께는 인사하면서 내 이름도 알려 드리기.','이름과 출근길 얘기로 첫 대화를 열었어요. 다음엔 상대 이름도 불러 보기.','길을 헤맸다면 “덕분에 다음엔 잘 찾겠어요”로 인사를 마무리하기.'],
