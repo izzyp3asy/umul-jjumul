@@ -527,7 +527,7 @@ LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR
 INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<link rel="stylesheet" href="game-layout.css?v=pretendard-1">
+<link rel="stylesheet" href="game-layout.css?v=scene-reading-1">
 </head>
 <body>
 <div class="landscape" aria-hidden="true"><div class="sky"></div><div class="stars"></div></div>
@@ -791,7 +791,7 @@ function dialogueStage(index, location, speaker, line, mood=0){
  if(story.channel==='message')return messageStage(location,speaker,line,speaker==='내 생각');
  const room=story.room??index;
 
- return `<div class="stage"><div class="room room${room}"><small>${location}</small>${person(story.portrait??(index>=3?0:index),mood)}</div><div class="bubble"><b>${speaker}</b><p>${line}</p></div></div>`
+ return `<div class="stage${speaker==='내 생각'?' inner-thought':''}"><div class="room room${room}"><small>${location}</small>${person(story.portrait??(index>=3?0:index),mood)}</div><div class="bubble"><b>${speaker}</b><p>${line}</p></div></div>`
 }
 function chapterPreview(){
  const {index,time,thought,mail}=chapters[chosenChapter],s=stories[index];
@@ -837,11 +837,12 @@ function round(feedback=false){
  const i=picks.length-Number(feedback),q=questions()[i];
  if(quizMode){quizRound(i,q,feedback?picks[i]:undefined);return}
  const s=stories[episode],a=q.choices[picks[i]],end=i===questions().length-1;
- let inside='';
+ const narration=q.from?.[picks[i-1]]??q.scene;
+ let inside=`<aside class="scene-narration"><b>상황</b><p>${narration}</p></aside>`;
  if(q.kind==='calendar'||q.kind==='closet'){
- inside='<p class="context">'+q.scene+'</p>'+(q.kind==='calendar'?agendaView():closetView());
+ inside+=(q.kind==='calendar'?agendaView():closetView());
  }else{
- inside=`<p class="context">${q.from?.[picks[i-1]]??q.scene}</p>${dialogueStage(episode,(q.location??s.place)+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':(q.speaker??s.who),feedback?a[1]:q.line,feedback?a[4]:0)}`;
+ inside+=`${dialogueStage(episode,(q.location??s.place)+(episode===0?' · '+['09:00','11:00','13:00','14:30'][i]:''),episode===4&&i===0&&!feedback?'처음 보는 분':(q.speaker??s.who),feedback?a[1]:q.line,feedback?a[4]:0)}`;
  }
  inside+='<div class="responses">';
  if(!feedback&&q.kind==='calendar'){

@@ -1,4 +1,11 @@
 @font-face {
+  font-family:Galmuri11;
+  src:url("fonts/Galmuri11.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face {
   font-family:Pretendard;
   src:url("fonts/PretendardVariable.woff2") format("woff2");
   font-style:normal;
@@ -7,7 +14,7 @@
 }
 
 /* Scene selection and dialogue share one illustration and one caption. */
-:root { --reading: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+:root { --pixel:Galmuri11, Pretendard, sans-serif; --reading: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
 .chapter-window { padding:10px; gap:12px; background:#eeedf7; }
 .chapter-menu { gap:0; }
 .chapter-tab, .chapter-tab:last-child {
@@ -182,3 +189,28 @@ body.dm #app {
 .phrase-foot summary {min-height:44px; padding:10px 0; font:400 .96rem/1.55 var(--reading); color:#5c5274; cursor:pointer}
 .phrase-foot details p {margin:0 0 5px 17px}
 .phrase-next {justify-self:end; min-height:44px; background:#e9e5fa; border:1.5px solid #68617c; box-shadow:2px 2px #8b859c; padding:10px 16px; font:1.1rem var(--pixel)}
+
+/* Distinguish the scene, the speaker and the player's next move by shape. */
+.scene-narration {
+  grid-column:1/-1; display:flex; gap:12px; align-items:baseline;
+  padding:10px 13px; margin:0 0 14px; background:#eaeaf5; border-left:3px solid #9893af;
+  color:#454258; font:400 1rem/1.6 var(--reading);
+}
+.scene-narration b {flex:none; color:#544e6d; font:400 .875rem/1.6 var(--pixel)}
+.stage .bubble,.game .stage .bubble {
+  margin:12px; padding:12px 15px; min-height:0; background:#fff;
+  border:1px solid #9c96b0; border-radius:10px; box-shadow:0 2px #ddd9e8;
+}
+.stage:not(.inner-thought) .bubble::before {
+  content:""; position:absolute; top:-6px; left:47%; width:10px; height:10px;
+  border-top:1px solid #9c96b0; border-left:1px solid #9c96b0; transform:rotate(45deg); background:white;
+}
+.stage .bubble b {display:table; color:white; background:#595271; padding:3px 7px; border-radius:3px}
+.stage .bubble p {margin-top:7px}
+.stage.inner-thought .bubble {background:#f2eff9; border-style:dashed; box-shadow:none}
+.game .answer {position:relative; padding:10px 35px 10px 10px; min-height:46px; border:1.5px solid #746d90;
+  background:#faf9ff; box-shadow:0 3px #aaa4bc; border-radius:4px; color:#332f49}
+.game .answer span {background:#e7e2f4; border:0; box-shadow:none; min-width:27px; border-radius:2px}
+.game .answer::after {content:""; position:absolute; right:15px; top:50%; width:7px; height:7px;
+  border-top:2px solid #6e6487; border-right:2px solid #6e6487; transform:translateY(-50%) rotate(45deg)}
+.game .answer:active {transform:translateY(2px); box-shadow:0 1px #aaa4bc}
