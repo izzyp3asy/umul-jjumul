@@ -703,7 +703,7 @@ quizzes.push(
 );
 </script>
 <script src="workplace-stories.js?v=wardrobe1"></script>
-<script src="mail-context.js"></script>
+<script src="mail-context.js?v=handoff-1"></script>
 <script src="meeting-messages.js?v=reply2"></script>
 <script src="visit-wardrobe.js"></script>
 <script>const app=document.querySelector('#app'),tools=document.querySelector('#tools'),dialog=document.querySelector('dialog');
@@ -974,7 +974,9 @@ const endings=[
 function judge(n,raw,prior=''){
  const m=clean(raw), previous=clean(prior), note=activeCase.notes[n];
  const reply=(d,tag,text,why)=>({d,tag,reply:text,why});
- if(prior&&previous===m)return reply(0,'같은 내용','앞 쪽지는 받았어요. 추가로 확인할 내용이 있을까요?','빠진 내용이 있다면 구체적으로 덧붙여 봐.');
+ if(prior&&previous===m && logDM[n]?.at(-1)?.pending!=='handoff')return reply(0,'같은 내용','앞 쪽지는 받았어요. 추가로 확인할 내용이 있을까요?','빠진 내용이 있다면 구체적으로 덧붙여 봐.');
+ const handoff=logDM[n]?.at(-1)?.pending==='handoff';
+ if(handoff && !/닥쳐|꺼져|병신|씨발/.test(m))return handoffReply(caseIndex,m);
  if(/어쩌라고|알아서해|알아서하|닥쳐|꺼져|병신|씨발|니가해|그걸왜|말했잖/.test(m))
   return reply(-18,'대화가 멈췄어','잠깐만요. 진행하기 어려운 부분이 있나요?','무엇이 어렵고 어디까지 가능한지 알려 주면 업무를 나눌 수 있어.');
  if(activeCase.assess)return activeCase.assess(n,m,previous,raw);
@@ -1071,10 +1073,10 @@ function drawDM(){
  dm('thread').innerHTML=html;
  const bar=dm('compose');
  if(phase==='read'){
-  const add=logDM[step].length===1&&last.d<8;
+  const add=last.pending==='handoff'||(logDM[step].length===1&&last.d<8);
   bar.innerHTML='<div class="dmButtons">'+(add?btn('dmExtra','한마디 더','btn'):btn('dmRewrite','다시 쓰기','btn'))+btn('dmNext',step===scenes.length-1?'엔딩 보기':'다음 대화','btn gold')+'</div>';
  }else{
-  bar.innerHTML=`<div class="mission"><b>${extra?'한마디 더':'내 상황'}</b><span>${scenes[step][3]}</span>${extra?btn('dmCancel','취소','cancel'):''}</div><div class="composeRow"><textarea id="draft" rows="1" maxlength="240" enterkeyhint="send" autocomplete="off" aria-label="업무 쪽지 답장" placeholder="${extra?'못다 한 말을 이어서 써 봐':teamRole(activeCase.role)+'에게 답장'}" ${busy?'disabled':''}></textarea>${btn('dmSend','전송','send','disabled')}</div>`;
+  bar.innerHTML=`<div class="mission"><b>${extra?'한마디 더':'내 상황'}</b><span>${extra&&last?.pending==='handoff'?'안내는 다른 분이 맡기로 했어. 인계할 수 있는 내용이나 궁금한 점을 답해 봐.':scenes[step][3]}</span>${extra?btn('dmCancel','취소','cancel'):''}</div><div class="composeRow"><textarea id="draft" rows="1" maxlength="240" enterkeyhint="send" autocomplete="off" aria-label="업무 쪽지 답장" placeholder="${extra?'못다 한 말을 이어서 써 봐':teamRole(activeCase.role)+'에게 답장'}" ${busy?'disabled':''}></textarea>${btn('dmSend','전송','send','disabled')}</div>`;
   const f=dm('draft'),send=bar.querySelector('.send');composing=false;
   if(!busy){
    f.oncompositionstart=()=>{composing=true};
@@ -1090,8 +1092,8 @@ function drawDM(){
 function sendDM(){
  if(view!=='dm'||!['write','extra'].includes(phase)||composing)return;
  const text=dm('draft').value.trim().slice(0,240);if(!text)return;
- const row=(logDM[step]??=[]);const a=judge(step,text,row[0]?.text);
- if(row.length&&a.d>0)a.d=Math.min(a.d,10-row[0].d);
+ const row=(logDM[step]??=[]);const a=judge(step,text,row.at(-1)?.text);
+ if(row.length&&a.d>0)a.d=Math.min(a.d,Math.max(0,10-delta(row)));
  row.push({...a,text});phase='wait';play([605,805]);drawDM();
  timer=setTimeout(()=>{
   if(view!=='dm'||phase!=='wait')return;
@@ -1113,7 +1115,7 @@ function handleDM(act){
  if(act==='dmSend'){sendDM();return}
  if(act==='dmCancel'&&phase==='extra'){phase='read';drawDM();return}
  if(phase!=='read')return;
- if(act==='dmExtra'&&logDM[step].length===1){phase='extra';drawDM()}
+ if(act==='dmExtra'&&(logDM[step].length===1||logDM[step].at(-1)?.pending==='handoff')){phase='extra';drawDM()}
  if(act==='dmRewrite')startDM(step);
  if(act==='dmNext'){
   if(step===scenes.length-1)endDM();
