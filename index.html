@@ -703,7 +703,8 @@ quizzes.push(
 );
 </script>
 <script src="workplace-stories.js?v=wardrobe1"></script>
-<script src="meeting-messages.js"></script>
+<script src="mail-context.js"></script>
+<script src="meeting-messages.js?v=reply2"></script>
 <script src="visit-wardrobe.js"></script>
 <script>const app=document.querySelector('#app'),tools=document.querySelector('#tools'),dialog=document.querySelector('dialog');
 const shapes={
@@ -977,6 +978,18 @@ function judge(n,raw,prior=''){
  if(/어쩌라고|알아서해|알아서하|닥쳐|꺼져|병신|씨발|니가해|그걸왜|말했잖/.test(m))
   return reply(-18,'대화가 멈췄어','잠깐만요. 진행하기 어려운 부분이 있나요?','무엇이 어렵고 어디까지 가능한지 알려 주면 업무를 나눌 수 있어.');
  if(activeCase.assess)return activeCase.assess(n,m,previous,raw);
+ const first=logDM[n-1]?.map(a=>clean(a.text)).join('')??'';
+ if(caseIndex===2 && n===1 && logDM[n-1]?.at(-1)?.tag!=='만날 곳을 되물었어요' && /정문|앞문/.test(first) && !/후문|못|어렵/.test(first)){
+  if(/1층|일층/.test(first) && /^(네|넵|예|맞|좋)|저를찾|제가맞이/.test(m) && !/아니|말고|못|안돼/.test(m))
+   return reply(9,'안내할 사람을 확인했어요','그럼 도착하시면 윤서 씨를 찾아 달라고 할게요.','앞에서 알려 준 입구와 이번에 확인한 담당자를 함께 전달할 수 있어요.');
+  if(/^(1층|일층)/.test(m))return reply(9,'만날 층을 확인했어요','알겠어요. 1층 정문으로 안내할게요.','앞 쪽지에 있던 입구에 층을 덧붙였어요.');
+ }
+ const detail=officeMailDetail(caseIndex,n,m);
+ if(prior && (!detail || detail.d===1)){
+  const combined=officeMailDetail(caseIndex,n,previous+m);
+  if(combined?.d===9)return combined;
+ }
+ if(detail)return detail;
  const confirm=n===3, rude=/^(ㅇ+|ㅇㅋ|응|알았어|ㄱㄱ|몰라|ㄴㄴ)$/.test(m);
  if(rude)return reply(-8,'관계에 맞는 말끝','제가 제대로 이해했는지 한 번만 더 알려 주세요.','아직 서로 말투를 맞춰 가는 사이야. 평소 쓰는 존댓말로 짧게 답해도 돼.');
  const negative=/아니|아뇨|안보|못보|안열|안맞|틀렸|아닌|어렵|못해|못할|불가|안돼|맡기힘|할수없/.test(m);
@@ -984,7 +997,7 @@ function judge(n,raw,prior=''){
  if(((confirm||n===0&&caseIndex!==1)&&negative)||(caseIndex===0&&n===2&&/권한(이)?있|권한(을)?받|잘열/.test(m))||(caseIndex===1&&n===2&&/보관하지|보관안|보관할필요없/.test(m))){
   return reply(-3,'상황을 다시 맞춰 봐','현재 상태를 한 번 더 확인해 주실 수 있나요?',note[2]);
  }
- if(note[4].test(m)||(prior&&note[4].test(previous)&&polite)){
+ if(note[4].test(m)||(prior&&note[4].test(previous)&&/^(네|넵|예|맞아요|감사합니다)$/.test(m))){
   if(!polite&&!confirm)return reply(2,'내용은 전달됐어',note[5],'필요한 정보는 전해졌어. 처음 쪽지를 주고받는 사이라면 말끝을 조금 덧붙여도 좋아.');
   const specifiesTime=caseIndex===1&&n===0&&/오늘|금일|퇴근전|오전|오후|[0-9]+시/.test(m+previous);
   const takeaway=specifiesTime?'정리할 범위와 마감을 함께 알려 줬어요':mailTakeaways[caseIndex][n];
@@ -995,7 +1008,7 @@ function judge(n,raw,prior=''){
    ['부탁을 맡을지','회의실이 정해졌는지','명단을 열 수 있는지','명단이 보이는지','누가 공지할지'],
    ['어디까지 정리할지','어떤 파일이 최신인지','지난 파일을 어떻게 할지','폴더가 맞는지','새 위치를 어떻게 알릴지'],
    ['입구 안내를 맡을지','어느 입구인지','출입증이 준비됐는지','번호를 받았는지','어디로 안내할지']
-  ][caseIndex][n]+' 다시 물었어요','제가 지금 알아야 할 부분을 한 번 더 짚어 주실래요?','다시 쓸 때 참고할 표현이에요. “'+note[3]+'”');
+  ][caseIndex][n]+' 다시 물었어요',mailQuestions[caseIndex][n],'다시 쓸 때 참고할 표현이에요. “'+note[3]+'”');
 }
 let logDM=[],step=0,phase='off',timer,composing=false;
 const dm=id=>document.getElementById(id);
@@ -1046,7 +1059,7 @@ function drawDM(){
  for(let j=0;j<=step;j++){
   const row=logDM[j]||[];
   html+='<div class="divider"><span>'+scenes[j][1]+'</span></div>';
-  if(!activeCase.outgoing?.includes(j))html+=bubble(false,scenes[j][2],j);
+  if(!activeCase.outgoing?.includes(j))html+=bubble(false,nextMailLine(caseIndex,j,logDM[j-1],scenes[j][2]),j);
   row.forEach((a,k)=>{
    html+=bubble(true,a.text,j,0,k);
    if(busy&&a===last)return;
@@ -1089,7 +1102,7 @@ function endDM(){
  if(activeCase.chapter!=null)finishStory(activeCase.chapter);
  const p=score(),n=p>=Math.round(55+scenes.length*5.4)?2:p>=45?1:0,end=(activeCase.endings??endings)[n];
  const worst=logDM.reduce((idx,r,i)=>delta(r)<delta(logDM[idx])?i:idx,0);
- const review=logDM.map((r,i)=>`<details ${i===worst?'open':''}><summary>${scenes[i][1]} <b>♥ ${signed(delta(r))}</b></summary><p>${scenes[i][2]}</p>${r.map(a=>`<p class="quoteDM">${safe(a.text)}</p><p><b>${teamRole(activeCase.role)}</b> · ${safe(a.reply)}</p><p>${safe(a.why)}</p>`).join('')}<div class="alt"><b>다른 표현</b>${scenes[i][4]}</div>${btn('dmBack'+i,'여기부터 다시 쓰기','redo')}</details>`).join('');
+ const review=logDM.map((r,i)=>`<details ${i===worst?'open':''}><summary>${scenes[i][1]} <b>♥ ${signed(delta(r))}</b></summary><p>${nextMailLine(caseIndex,i,logDM[i-1],scenes[i][2])}</p>${r.map(a=>`<p class="quoteDM">${safe(a.text)}</p><p><b>${teamRole(activeCase.role)}</b> · ${safe(a.reply)}</p><p>${safe(a.why)}</p>`).join('')}<div class="alt"><b>다른 표현</b>${scenes[i][4]}</div>${btn('dmBack'+i,'여기부터 다시 쓰기','redo')}</details>`).join('');
  render('dmend',`<section class="panel recap report"><div class="cap">MESSAGE ENDING</div><div class="endTitle">${icon('chat')}<div><small>${end[0]}</small><h1>${end[1]}</h1><strong>♥ 호감도 ${p} / 100</strong></div></div><div class="endQuote"><b>${teamRole(activeCase.role)}</b><p>${end[2]}</p></div><p>${end[3]}</p><div class="actions">${btn('home','첫 화면')}${btn('dmStart','다른 업무 쪽지','btn gold')}</div><h2>내가 보낸 메시지</h2><div class="review">${review}</div><p class="fine">이 게임 속 상대의 반응이야. 장면마다 정해 둔 표현과 말투를 기준으로 해석해서 네 의도와 다를 수 있어.</p></section>`);
  play(n===0?[392,349,294]:[523,659,784,1046])
 }
